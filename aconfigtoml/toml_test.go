@@ -102,6 +102,15 @@ func TestTOML(t *testing.T) {
 			M: "n",
 		},
 		MI: mInterface,
+		F: structL1{
+			L: structL2{
+				A: []int64{161, 162},
+				B: []*structL3{
+					{ID: 12, Users: []int64{111, 222}},
+					{ID: 23, Users: []int64{333, 444}},
+				},
+			},
+		},
 	}
 
 	if got := cfg; !reflect.DeepEqual(want, got) {
@@ -142,6 +151,7 @@ type structConfig struct {
 	AA structA `toml:"A"`
 	StructM
 	MI interface{} `toml:"MI"`
+	F  structL1    `toml:"f"`
 }
 
 type structY struct {
@@ -167,6 +177,19 @@ type structC struct {
 
 type structD struct {
 	I bool
+}
+
+type structL1 struct {
+	L structL2 `toml:"l"`
+}
+type structL2 struct {
+	A []int64     `json:"a"`
+	B []*structL3 `json:"b"`
+}
+
+type structL3 struct {
+	ID    int64   `toml:"id"`
+	Users []int64 `toml:"users"`
 }
 
 type StructM struct {
@@ -198,4 +221,13 @@ z = [ 1, 2, 3 ]
     [A.B.C]
 	m = "n"
 	b = "boo"
+
+[f.l]
+a = [161, 162]
+[[f.l.b]]
+id = 12
+users = [111, 222]
+[[f.l.b]]
+id = 23
+users = [333, 444]
 `
